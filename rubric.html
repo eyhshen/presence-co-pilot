@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presence Co-Pilot · 它怎么判断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0e8;--bg2:#ede8dc;--ink:#1a1917;--muted:#6b655a;--faint:#9a9285;
+  --accent:#1f6f5c;--accent-deep:#155042;--accent-soft:#e1ece7;--terra:#b04e28;--line:#d8d1c2;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.85;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 18% -10%,rgba(31,111,92,.06),transparent 45%),radial-gradient(circle at 100% 0%,rgba(176,78,40,.05),transparent 40%);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:18px 48px;background:rgba(245,240,232,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(216,209,194,.5);}
+.nav-brand{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--ink);text-decoration:none;letter-spacing:.02em}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-family:var(--sans);font-size:14px;color:var(--muted);text-decoration:none;letter-spacing:.02em;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--accent)}
+
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 48px}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.8,.3,1),transform .8s cubic-bezier(.2,.8,.3,1)}
+.reveal.visible{opacity:1;transform:none}
+.reveal.delay-1{transition-delay:.12s}
+.reveal.delay-2{transition-delay:.24s}
+.reveal.delay-3{transition-delay:.36s}
+
+header{padding:140px 0 72px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin-bottom:26px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,72px);line-height:1.12;letter-spacing:.01em;margin:0 0 26px}
+h1 em{font-style:normal;color:var(--accent-deep)}
+.lede{font-size:clamp(17px,1.8vw,21px);max-width:36em;color:var(--muted);line-height:2;margin-bottom:0}
+.meter{margin-top:42px;height:10px;border-radius:8px;background:linear-gradient(90deg,var(--terra),#d8b54a 45%,var(--accent));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);position:relative;overflow:hidden}
+.meter::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:shimmer 2.8s infinite linear}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.meter-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--faint);margin-top:10px}
+
+section{padding:80px 0;border-top:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--faint);margin-bottom:22px}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(26px,3.6vw,42px);line-height:1.3;letter-spacing:.01em;margin:0 0 22px}
+h2 .num{font-family:var(--mono);font-size:.38em;color:var(--accent);vertical-align:super;margin-right:.6em;letter-spacing:0}
+p.big{font-size:clamp(16px,1.6vw,19px);max-width:42em;color:var(--muted);line-height:2;margin-bottom:20px}
+.em{color:var(--accent-deep)}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:28px 24px;
+  transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s ease}
+.card:hover{transform:perspective(900px) rotateX(-3deg) rotateY(5deg) translateY(-6px);
+  box-shadow:12px 20px 48px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.04)}
+.card .ci{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+.card h3{font-family:var(--serif);font-size:21px;font-weight:600;margin:0 0 10px}
+.card p{font-size:14.5px;color:var(--muted);margin:0;line-height:1.85}
+.card p em{color:var(--accent-deep);font-style:normal}
+
+/* Table */
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+thead th{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:left;padding:0 16px 14px;border-bottom:2px solid var(--ink)}
+tbody td{padding:18px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(31,111,92,.035)}
+.sig{font-family:var(--serif);font-size:19px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.measures{color:var(--muted);font-size:14.5px}
+.cue{color:var(--accent-deep);font-weight:600;font-size:15px}
+.cite{font-family:var(--mono);font-size:12px;color:var(--faint)}
+td .nuance{display:block;margin-top:6px;font-size:13px;color:var(--terra)}
+.spike td{background:rgba(176,78,40,.05)}
+.spike .sig{color:var(--terra)}
+
+/* Modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.mode{border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--bg);
+  transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s ease}
+.mode:hover{transform:perspective(900px) rotateX(-2deg) rotateY(4deg) translateY(-4px);
+  box-shadow:8px 14px 36px rgba(0,0,0,.1)}
+.mode .mt{font-family:var(--serif);font-size:23px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.mode p{font-size:14.5px;color:var(--muted);margin:0;line-height:1.85}
+
+.context{margin-top:24px;padding:20px 24px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 14px 14px 0;font-size:15.5px;color:var(--ink)}
+.context b{color:var(--accent-deep)}
+
+/* Honesty box */
+.honesty{background:#211a14;color:#f0e7dd;border-radius:20px;padding:42px 44px;margin-top:4px}
+.honesty .kicker{color:#e0a37e;letter-spacing:.28em}
+.honesty h2{color:#fff;font-size:clamp(24px,3vw,36px)}
+.honesty ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:16px}
+.honesty li{padding-left:32px;position:relative;font-size:16px;color:#e9ded2;line-height:1.85}
+.honesty li::before{content:"✕";position:absolute;left:0;top:0;color:var(--terra);font-weight:700;font-size:18px}
+.honesty li b{color:#fff}
+.honesty .pos{margin-top:28px;padding-top:24px;border-top:1px solid #3a2c22;font-family:var(--serif);font-size:20px;color:#f6ede2;line-height:1.75}
+
+/* Footer */
+footer{padding:56px 0 80px}
+.refs{columns:2;column-gap:48px;font-size:13px;color:var(--muted);margin-bottom:32px}
+.refs div{break-inside:avoid;margin-bottom:12px;padding-left:16px;text-indent:-16px;line-height:1.65}
+.sign{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+
+/* Nav footer */
+.page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 0;border-top:1px solid var(--line);margin-top:16px}
+.page-nav a{font-family:var(--sans);font-size:15px;color:var(--accent);text-decoration:none;letter-spacing:.02em}
+.page-nav a:hover{text-decoration:underline}
+
+@media(max-width:720px){
+  .wrap{padding:0 24px}nav{padding:14px 24px}.nav-links{gap:18px}
+  .cards,.modes{grid-template-columns:1fr}.refs{columns:1}
+  header{padding:100px 0 48px}section{padding:56px 0}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">⬤ Presence Co-Pilot</a>
+  <div class="nav-links">
+    <a href="index.html">为什么</a>
+    <a href="rubric.html" class="active">它怎么判断</a>
+    <a href="decision.html">决策与报告</a>
+    <a href="roadmap.html">未来方向</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow reveal">评判标准 · 研究支撑</div>
+    <h1 class="reveal delay-1">它怎么判断?<br><em>六个信号,都有依据。</em></h1>
+    <p class="lede reveal delay-2">它读的是你的身体和表情,不是你的内心。每一条提示背后都有独立研究做支撑 —— 不是猜测,不是"感觉"。</p>
+    <div class="meter reveal delay-3"></div>
+    <div class="meter-labels reveal delay-3"><span>紧张</span><span>从容</span></div>
+  </header>
+
+  <section>
+    <div class="kicker reveal">为什么是现在</div>
+    <h2 class="reveal">AI 时代,最稀缺的能力,是<em>做回一个人</em>。</h2>
+    <p class="big reveal delay-1">知识正在被 AI 变成"随手可得"。可有一件事 AI 永远替你做不了 —— 面对面,与另一个人真正连接。面试时让人信任你、谈判时让人愿意听你、表达时让人记住你:这些都来自"在场"的能力。它越来越值钱,却恰恰是教育从没教过的那一课。</p>
+  </section>
+
+  <section>
+    <div class="kicker reveal">教育,重新定义</div>
+    <h2 class="reveal"><span class="num">01</span>从"传授知识"到"培养<em>人之所以为人</em>的能力"。</h2>
+    <p class="big reveal delay-1">如果 AI 已经掌握了所有知识,教育的使命就该往上走一层:培养机器替代不了的东西 —— 面对面的沟通、人际的连接、临场的从容。这门课的教法,正是学习的本质:<em>看见自己 → 得到即时、具体的反馈 → 反复练习</em>。这就是"刻意练习",也是这套教练的内核。</p>
+    <div class="cards">
+      <div class="card reveal delay-1">
+        <div class="ci">两段校准</div>
+        <h3>你自己的基线</h3>
+        <p>先录下你的<em>从容</em>姿态和<em>紧张</em>姿态。之后所有打分,只问一句:此刻的你,落在你自己这两个锚点之间的哪里?</p>
+      </div>
+      <div class="card reveal delay-2">
+        <div class="ci">从容度仪表</div>
+        <h3>六个信号,加权融合</h3>
+        <p>姿态、肩膀、眉头、目光、稳定度、面部遮挡 —— 每个都相对你的校准来衡量,融合、平滑成一根"紧张 ↔ 从容"的实时指针。</p>
+      </div>
+      <div class="card reveal delay-3">
+        <div class="ci">诚实设计</div>
+        <h3>读信号,不读情绪</h3>
+        <p>它读的是你的身体和表情,不是你的内心。<em>100% 本地运行</em>,无数据上传 —— 镜头画面永远不离开你的设备。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker reveal">评判标准</div>
+    <h2 class="reveal"><span class="num">02</span>每一条提示,都有研究撑腰。</h2>
+    <table class="reveal delay-1">
+      <thead>
+        <tr><th>信号</th><th>它在读什么</th><th>教练提示</th><th>研究依据</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="sig">姿态</td>
+          <td class="measures">头比基线更前倾(含胸驼背)</td>
+          <td class="cue">"坐直 —— 挺拔让人更觉你自信、可信。"</td>
+          <td class="cite">Nair 2015</td>
+        </tr>
+        <tr>
+          <td class="sig">肩膀</td>
+          <td class="measures">耸肩、肩向耳朵收紧</td>
+          <td class="cue">"打开胸膛 —— 你在把自己缩起来。"</td>
+          <td class="cite">Nair 2015</td>
+        </tr>
+        <tr>
+          <td class="sig">眉头</td>
+          <td class="measures">皱眉、眉间紧张(面部动作)</td>
+          <td class="cue">"松开眉头 —— 紧绷会显得紧张。"</td>
+          <td class="cite">面部动作感知文献</td>
+        </tr>
+        <tr>
+          <td class="sig">微笑</td>
+          <td class="measures">真诚的微笑 —— 温度信号</td>
+          <td class="cue">"一个真诚的微笑,读起来是自信,不是讨好。"</td>
+          <td class="cite">Frontiers 2025</td>
+        </tr>
+        <tr>
+          <td class="sig">目光</td>
+          <td class="measures">眼神接触 —— 按场景区分(镜头 / 现场)</td>
+          <td class="cue">"适度的稳定眼神能建立信任。"<span class="nuance">注:在公开"分歧"时死盯反而招致抵触 —— 冲突时系统会放松这条。</span></td>
+          <td class="cite">Kreysa 2016<br>Chen 2013</td>
+        </tr>
+        <tr>
+          <td class="sig">稳定度</td>
+          <td class="measures">小动作、坐立不安</td>
+          <td class="cue">"稳住 —— 从容的安定感读起来就是掌控力。"</td>
+          <td class="cite">非言语从容研究</td>
+        </tr>
+        <tr>
+          <td class="sig">面部遮挡</td>
+          <td class="measures">遮住脸部 —— 手、衣袖或任何遮挡(对方看不到你的脸 → 连接与信任削弱)<br><span class="nuance">手碰脸是常见的自我安抚子类。</span></td>
+          <td class="cue">"别遮住脸 —— 让对方看清你。"</td>
+          <td class="cite">Frontiers 2025<br><span style="color:var(--faint)">Ekman & Friesen 1969（手势子类）</span></td>
+        </tr>
+        <tr class="spike">
+          <td class="sig">紧张峰值</td>
+          <td class="measures">姿态 <em>和</em> 眉头同时变差 —— 压力的典型信号</td>
+          <td class="cue">"重置:一次生理叹息 —— 两段吸气,长长呼出。"</td>
+          <td class="cite">Balban 2023<br><span style="color:var(--faint)">Cell Reports Medicine</span></td>
+        </tr>
+        <tr>
+          <td class="sig">刻意练习</td>
+          <td class="measures">练习中的即时、具体反馈</td>
+          <td class="cue">这是技能真正被习得的机制。</td>
+          <td class="cite">Ericsson 1993</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <div class="kicker reveal">为不同场景而生</div>
+    <h2 class="reveal"><span class="num">03</span>三种模式,一套引擎。</h2>
+    <div class="modes">
+      <div class="mode reveal delay-1">
+        <div class="mt">🎤 演讲</div>
+        <p>气场与能量。动作是表现力,不算小动作。姿态与开放度优先。</p>
+      </div>
+      <div class="mode reveal delay-2">
+        <div class="mt">💼 面试</div>
+        <p>在场 + 温度 + 稳定。守住你的观点,让真诚的微笑自然流露。</p>
+      </div>
+      <div class="mode reveal delay-3">
+        <div class="mt">🤝 谈判</div>
+        <p>压力下的从容。别显得防御,让沉默替你说话。</p>
+      </div>
+    </div>
+    <div class="context reveal delay-1">
+      <b>懂得分场合。</b>你告诉它你面对的是<b>现场的人</b>还是<b>镜头</b>,目光逻辑随之切换 —— 面对真实听众而把视线从镜头移开,是对的,绝不扣分。
+    </div>
+  </section>
+
+  <section style="border-bottom:none;padding-bottom:40px">
+    <div class="honesty reveal">
+      <div class="kicker">我们<em>绝不</em>声称</div>
+      <h2>诚实,胜过唬人。</h2>
+      <ul>
+        <li><b>摆姿势能改变你的激素。</b>"力量姿势"的皮质醇/睾酮说法未能被复现 —— 连原作者都已撤回。<span style="color:#c9bdb0">(Ranehill 2015)</span></li>
+        <li><b>我们能读你的情绪。</b>我们测的是面部与姿态的<em>动作</em>,从不臆测内心感受。</li>
+        <li><b>光靠姿势就能永久改变你。</b>收益在当下,更在于练习本身。</li>
+      </ul>
+      <div class="pos">我们只说摄像头诚实能看到的 —— 越是懂行的观众,越会因此信任你。</div>
+    </div>
+  </section>
+
+  <div class="page-nav">
+    <a href="index.html">← 为什么</a>
+    <a href="decision.html">决策与报告 →</a>
+  </div>
+
+  <footer>
+    <div class="kicker">参考文献</div>
+    <div class="refs">
+      <div>Nair, S. et al. (2015). Do slumped and upright postures affect stress responses? <em>Health Psychology</em> 34(6).</div>
+      <div>Balban, M. Y. et al. (2023). Brief structured respiration practices enhance mood and reduce physiological arousal. <em>Cell Reports Medicine</em> 4(1).</div>
+      <div>Kreysa, H. et al. (2016). Direct speaker gaze promotes trust in truth-ambiguous statements. <em>PLoS ONE</em> 11(9).</div>
+      <div>Chen, F. S. et al. (2013). Eye contact increases resistance to persuasion. <em>Psychological Science</em> 24(11).</div>
+      <div>Ericsson, K. A. et al. (1993). The role of deliberate practice in the acquisition of expert performance. <em>Psychological Review</em> 100(3).</div>
+      <div>Ranehill, E. et al. (2015). Assessing the robustness of power posing. <em>Psychological Science</em> 26(5).</div>
+    </div>
+    <div class="sign">Presence Co-Pilot · 校准到你 · 本地运行 · 研究支撑</div>
+  </footer>
+
+</div>
+
+<script>
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }});
+}, {threshold: 0.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

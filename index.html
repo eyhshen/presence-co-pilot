@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presence Co-Pilot · AI 时代,人更要练回连接的能力</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0e8;--bg2:#ede8dc;--ink:#1a1917;--muted:#6b655a;--faint:#9a9285;
+  --accent:#1f6f5c;--accent-deep:#155042;--accent-soft:#e1ece7;--terra:#b04e28;--line:#d8d1c2;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.85;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 15% -5%,rgba(31,111,92,.07),transparent 45%),radial-gradient(circle at 95% 10%,rgba(176,78,40,.05),transparent 40%);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:18px 48px;background:rgba(245,240,232,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(216,209,194,.5);}
+.nav-brand{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--ink);text-decoration:none;letter-spacing:.02em}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-family:var(--sans);font-size:14px;color:var(--muted);text-decoration:none;letter-spacing:.02em;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--accent)}
+
+/* Layout */
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 48px}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.8,.3,1),transform .8s cubic-bezier(.2,.8,.3,1)}
+.reveal.visible{opacity:1;transform:none}
+.reveal.delay-1{transition-delay:.12s}
+.reveal.delay-2{transition-delay:.24s}
+.reveal.delay-3{transition-delay:.36s}
+
+/* Hero */
+#hero{min-height:100vh;display:flex;align-items:center;padding:140px 0 100px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin-bottom:28px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(40px,6.5vw,80px);line-height:1.1;letter-spacing:.01em;margin-bottom:30px}
+h1 .fade{color:var(--faint)}
+h1 .answer{color:var(--accent-deep)}
+.hero-lede{font-size:clamp(17px,1.8vw,21px);color:var(--muted);max-width:36em;line-height:2;margin-bottom:48px}
+
+/* Composure meter (hero motif) */
+.meter-wrap{max-width:560px}
+.meter-bar{height:10px;border-radius:8px;background:linear-gradient(90deg,var(--terra),#d8b54a 45%,var(--accent));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);position:relative;overflow:hidden}
+.meter-bar::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.18) 50%,transparent 100%);
+  animation:shimmer 2.8s infinite linear}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.meter-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--faint);margin-top:10px}
+.needle-wrap{position:relative;height:0}
+.needle{position:absolute;top:-16px;width:2px;height:18px;background:var(--ink);border-radius:2px;left:72%;animation:pulse-needle 3s ease-in-out infinite}
+@keyframes pulse-needle{0%,100%{left:72%}50%{left:67%}}
+
+.hero-arrow{display:inline-flex;align-items:center;gap:8px;margin-top:48px;font-family:var(--serif);font-size:18px;
+  color:var(--accent-deep);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px;
+  transition:gap .2s}
+.hero-arrow:hover{gap:14px}
+
+/* Sections */
+section{padding:96px 0;border-top:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--faint);margin-bottom:22px}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(28px,4vw,48px);line-height:1.25;letter-spacing:.01em;margin-bottom:24px}
+.em{color:var(--accent-deep)}
+p.big{font-size:clamp(16px,1.6vw,19px);max-width:42em;color:var(--muted);line-height:2;margin-bottom:20px}
+
+/* Quote block */
+.quote{border-left:3px solid var(--accent);padding:22px 28px;background:rgba(31,111,92,.05);border-radius:0 12px 12px 0;
+  margin:32px 0;font-family:var(--serif);font-size:clamp(18px,2vw,22px);color:var(--ink);line-height:1.75}
+.quote cite{display:block;margin-top:10px;font-family:var(--mono);font-size:12px;font-style:normal;color:var(--faint);letter-spacing:.12em}
+
+/* AI gap stat row */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px 24px;
+  transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s ease}
+.stat:hover{transform:perspective(900px) rotateX(-2deg) rotateY(4deg) translateY(-5px);
+  box-shadow:10px 16px 40px rgba(0,0,0,.1),0 2px 6px rgba(0,0,0,.04)}
+.stat .num{font-family:var(--serif);font-size:48px;font-weight:700;color:var(--accent-deep);line-height:1;margin-bottom:8px}
+.stat .label{font-family:var(--sans);font-size:14px;color:var(--muted);line-height:1.6}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:30px 26px;
+  transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s ease}
+.card:hover{transform:perspective(900px) rotateX(-3deg) rotateY(5deg) translateY(-6px);
+  box-shadow:12px 20px 48px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.04)}
+.card .icon{font-size:32px;margin-bottom:16px}
+.card h3{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:10px;color:var(--ink)}
+.card p{font-size:14.5px;color:var(--muted);line-height:1.85}
+.card .tag{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.18em;color:var(--accent);text-transform:uppercase;
+  background:var(--accent-soft);padding:4px 10px;border-radius:6px}
+
+/* Steps */
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0}
+.step{display:grid;grid-template-columns:56px 1fr;gap:24px;padding:32px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step::before{counter-increment:step;content:counter(step,"0");font-family:var(--serif);font-weight:700;
+  font-size:36px;color:var(--line);line-height:1;padding-top:4px}
+.step h3{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:8px;color:var(--ink)}
+.step p{font-size:15px;color:var(--muted);line-height:1.85}
+.step .accent{color:var(--accent-deep);font-weight:500}
+
+/* CTA section */
+#cta{padding:96px 0;text-align:center}
+#cta h2{margin-bottom:16px}
+#cta p{font-size:18px;color:var(--muted);max-width:36em;margin:0 auto 40px}
+.cta-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:10px;
+  font-family:var(--sans);font-size:15px;font-weight:500;text-decoration:none;
+  transition:transform .2s,box-shadow .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(31,111,92,.3)}
+.btn-secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-secondary:hover{background:var(--bg2);transform:translateY(-2px)}
+
+/* Footer */
+footer{padding:40px 0;border-top:1px solid var(--line);text-align:center}
+footer p{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.1em}
+
+@media(max-width:720px){
+  .wrap{padding:0 24px}
+  nav{padding:14px 24px}
+  .nav-links{gap:18px}
+  .stat-row,.cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">⬤ Presence Co-Pilot</a>
+  <div class="nav-links">
+    <a href="index.html" class="active">为什么</a>
+    <a href="rubric.html">它怎么判断</a>
+    <a href="decision.html">决策与报告</a>
+    <a href="roadmap.html">未来方向</a>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="wrap">
+    <div class="eyebrow reveal">教育 · AI 时代 · 2026</div>
+    <h1 class="reveal delay-1">AI 能替我们做一切。<br><span class="fade">那么 ——</span><br><span class="answer">人,还要学什么?</span></h1>
+    <p class="hero-lede reveal delay-2">唯一 AI 无法替代的,是<strong>面对面的人际连接</strong>。而这,学校从未认真教过。</p>
+    <div class="meter-wrap reveal delay-3">
+      <div class="needle-wrap"><div class="needle"></div></div>
+      <div class="meter-bar"></div>
+      <div class="meter-labels"><span>紧张</span><span>从容</span></div>
+    </div>
+    <a class="hero-arrow reveal delay-3" href="rubric.html">看它怎么判断 →</a>
+  </div>
+</section>
+
+<section id="gap">
+  <div class="wrap">
+    <div class="kicker reveal">问题所在</div>
+    <h2 class="reveal">AI 时代,<span class="em">最值钱的能力</span><br>偏偏没人教</h2>
+    <p class="big reveal delay-1">当 ChatGPT 能写报告、写代码、写演讲稿,知识本身变成了商品。但有一件事它做不到:替你走进一间会议室,让对面的人信任你、愿意听你说话、记住你这个人。</p>
+    <p class="big reveal delay-2">面试、演讲、谈判 —— 这些改变命运的时刻,本质上都是<strong>在场</strong>(presence)的能力。姿态、眼神、从容,是连接的底层语言。</p>
+    <div class="stat-row">
+      <div class="stat reveal delay-1">
+        <div class="num">93%</div>
+        <div class="label">人际第一印象来自非语言信号<br><span style="font-size:12px;color:var(--faint)">Mehrabian, 1971</span></div>
+      </div>
+      <div class="stat reveal delay-2">
+        <div class="num">0</div>
+        <div class="label">现有学校课程专门训练<br>现场表达与在场能力的门数</div>
+      </div>
+      <div class="stat reveal delay-3">
+        <div class="num">↑</div>
+        <div class="label">刻意练习 + 即时反馈<br>是唯一被证实有效的方法<br><span style="font-size:12px;color:var(--faint)">Ericsson, 1993</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="redefine">
+  <div class="wrap">
+    <div class="kicker reveal">教育的下一层</div>
+    <h2 class="reveal">教育,<span class="em">重新定义</span></h2>
+    <p class="big reveal delay-1">当知识被 AI 商品化,教育的使命要往上走一层 —— 从"传授知识"转向"培养人之所以为人的能力"。面对面沟通,是其中的核心。</p>
+    <div class="quote reveal delay-2">
+      "练习量不是提升的关键 —— 只有<strong>即时反馈下的刻意练习</strong>才能真正建立能力。"
+      <cite>— Ericsson et al., 1993 · Psychological Review</cite>
+    </div>
+    <p class="big reveal delay-2">我们用摄像头和 AI,把每一次练习都变成有反馈的刻意练习。你看见自己,才能改变自己。</p>
+  </div>
+</section>
+
+<section id="scenarios">
+  <div class="wrap">
+    <div class="kicker reveal">三个决定命运的时刻</div>
+    <h2 class="reveal">在场能力,<span class="em">在哪里用到?</span></h2>
+    <div class="cards">
+      <div class="card reveal delay-1">
+        <div class="icon">🎤</div>
+        <h3>演讲 / 陈述</h3>
+        <p>台上的你,是否散漫、驼背、目光漂移?还是命令空间,让每个人都感受到你的重量?</p>
+        <span class="tag">姿态 · 声音 · 从容</span>
+      </div>
+      <div class="card reveal delay-2">
+        <div class="icon">💼</div>
+        <h3>求职面试</h3>
+        <p>HR 在几秒内就形成了印象。你的姿态和眼神,决定了"靠谱"这个标签会不会贴在你身上。</p>
+        <span class="tag">眼神 · 稳定 · 信任感</span>
+      </div>
+      <div class="card reveal delay-3">
+        <div class="icon">🤝</div>
+        <h3>谈判 / 说服</h3>
+        <p>冷静,是最有力的武器。紧张峰值会暴露你的底牌;从容意味着你掌握着主动权。</p>
+        <span class="tag">从容 · 眉头 · 稳定</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="kicker reveal">它怎么工作</div>
+    <h2 class="reveal">三步,<span class="em">看见自己</span></h2>
+    <div class="steps">
+      <div class="step reveal">
+        <div></div>
+        <div>
+          <h3>个性化校准</h3>
+          <p>先做你自己的"从容"和"紧张"两个姿态 —— 系统学习的是<span class="accent">你的基准</span>,不是一个群体平均值。所有分析都相对于你自己的两端。</p>
+        </div>
+      </div>
+      <div class="step reveal delay-1">
+        <div></div>
+        <div>
+          <h3>实时信号监测</h3>
+          <p>MediaPipe 在浏览器本地运行,读取 6 个信号:姿态、肩膀、眉头紧绷、微笑、目光、稳定度。<span class="accent">全程本地处理,无数据上传</span>。</p>
+        </div>
+      </div>
+      <div class="step reveal delay-2">
+        <div></div>
+        <div>
+          <h3>即时反馈 + 会后报告</h3>
+          <p>信号持续不佳时触发有依据的提示(不是随机的"加油")。结束后生成报告:<span class="accent">你做得好的</span> / 下次要注意的 / 你从开始到结束的成长曲线。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="wrap">
+    <div class="kicker reveal">现在</div>
+    <h2 class="reveal">AI 越强,<span class="em">人越要练回<br>面对面连接的能力</span></h2>
+    <p class="reveal delay-1">这,就是 AI 时代的教育。</p>
+    <div class="cta-links reveal delay-2">
+      <a href="rubric.html" class="btn btn-primary">看它怎么判断 →</a>
+      <a href="decision.html" class="btn btn-secondary">决策与报告逻辑</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Presence Co-Pilot · 100% 本地运行 · Ship It Sunday Hackathon 2026</p>
+  </div>
+</footer>
+
+<script>
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }});
+}, {threshold: 0.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

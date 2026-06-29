@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在场教练 — Presence Co-Pilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p>正在加载在场模型…</p>
+</div>
+
+<!-- Pre-session questionnaire -->
+<div id="questionnaire" class="hidden">
+  <div id="questionnaire-card">
+    <h2>练习前,3 个问题</h2>
+    <p class="q-subtitle">帮助我校准到你的场景。</p>
+
+    <div class="q-group">
+      <label class="q-label">你在练什么?</label>
+      <div class="q-options" id="q-purpose">
+        <button class="q-opt active" data-mode="presentation">演讲 / 陈述</button>
+        <button class="q-opt" data-mode="interview">求职面试</button>
+        <button class="q-opt" data-mode="negotiation">谈判 / 说服</button>
+      </div>
+    </div>
+
+    <div class="q-group">
+      <label class="q-label">今天最想改善什么?</label>
+      <div class="q-options" id="q-focus">
+        <button class="q-opt active" data-focus="posture">姿态与在场感</button>
+        <button class="q-opt" data-focus="gaze">眼神接触</button>
+        <button class="q-opt" data-focus="brow">面部紧张</button>
+        <button class="q-opt" data-focus="fidget">肢体稳定</button>
+      </div>
+    </div>
+
+    <div class="q-group">
+      <label class="q-label">你的观众在哪里?</label>
+      <div class="q-options" id="q-audience">
+        <button class="q-opt active" data-gaze="camera">镜头前(视频通话)</button>
+        <button class="q-opt" data-gaze="room">现场观众(面对面)</button>
+      </div>
+    </div>
+
+    <div id="q-actions">
+      <button id="q-skip-btn">跳过 →</button>
+      <button id="q-start-btn">开始校准</button>
+    </div>
+  </div>
+</div>
+
+<!-- Top bar -->
+<div id="header">
+  <h1>⬤ 在场教练</h1>
+  <div id="mode-row">
+    <button class="mode-btn active" data-mode="presentation">演讲</button>
+    <button class="mode-btn" data-mode="interview">面试</button>
+    <button class="mode-btn" data-mode="negotiation">谈判</button>
+  </div>
+  <div id="status-row">
+    <div id="status-dot"></div>
+    <div id="status-label">等待校准…</div>
+  </div>
+  <div id="session-badge">练习时长: <span id="session-time">0:00</span></div>
+</div>
+
+<!-- Main layout -->
+<div id="main">
+
+  <!-- Camera PiP (upper-right floating, expands during calibration) -->
+  <div id="camera-wrap">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="overlay-canvas"></canvas>
+
+    <!-- Calibration overlay (expands to full via CSS :has) -->
+    <div id="calibration-overlay">
+      <div id="calib-phase-badge"></div>
+      <h2 id="calib-title">快速校准</h2>
+      <p id="calib-desc">两个姿态 · 各 3 秒<br>请坐回一点,让肩膀出现在画面里</p>
+      <div id="calib-framing-warn" class="hidden">⚠ 请往后坐,让肩膀入镜</div>
+      <div id="calibration-bar-wrap" class="hidden">
+        <div id="calibration-bar"></div>
+      </div>
+      <button id="calibration-btn">开始校准</button>
+    </div>
+  </div>
+
+  <!-- Presence pet (below PiP, outside camera-wrap so not clipped) -->
+  <div id="pet-wrap">
+    <div id="pet-bubble" class="hidden"></div>
+    <div id="pet-char">🙂</div>
+  </div>
+
+  <!-- Coaching panel (full width now that camera is floating) -->
+  <div id="panel">
+
+    <!-- Hero coaching cue -->
+    <div id="hero-cue">
+      <div id="active-cue" class="empty">
+        <div id="cue-icon"></div>
+        <div id="cue-label">教练提示</div>
+        <div id="cue-text">校准完成后,开始实时教练。</div>
+        <div id="cue-source"></div>
+      </div>
+    </div>
+
+    <!-- Composure meter (slim, under cue) -->
+    <div id="composure-section">
+      <div id="composure-header">
+        <span class="composure-label">从容度</span>
+        <span id="composure-pct">校准后显示</span>
+      </div>
+      <div id="composure-track">
+        <span class="composure-pole nervous-pole">紧张</span>
+        <div id="composure-bar-wrap">
+          <div id="composure-fill"></div>
+          <div id="composure-needle"></div>
+        </div>
+        <span class="composure-pole composed-pole">从容</span>
+      </div>
+    </div>
+
+    <!-- Sigh intervention -->
+    <div id="sigh-card">
+      <h3>⟳ 重置方案</h3>
+      <p>生理叹息 —— 两段短吸气(通过鼻子),再一次长呼气(通过嘴巴)。重复一次。</p>
+    </div>
+
+    <!-- Expandable detail panel -->
+    <div id="detail-panel">
+      <!-- Live signal bars -->
+      <div id="signals">
+        <h4>实时信号</h4>
+
+        <div class="signal-row">
+          <span class="signal-name">姿态</span>
+          <div class="signal-bar-wrap"><div class="signal-bar" id="bar-posture" style="width:0%"></div></div>
+          <span class="signal-val" id="val-posture">—</span>
+        </div>
+
+        <div class="signal-row">
+          <span class="signal-name">肩膀</span>
+          <div class="signal-bar-wrap"><div class="signal-bar" id="bar-shoulders" style="width:0%"></div></div>
+          <span class="signal-val" id="val-shoulders">—</span>
+        </div>
+
+        <div class="signal-row">
+          <span class="signal-name">眉头</span>
+          <div class="signal-bar-wrap"><div class="signal-bar" id="bar-brow" style="width:0%"></div></div>
+          <span class="signal-val" id="val-brow">—</span>
+        </div>
+
+        <div class="signal-row">
+          <span class="signal-name">微笑</span>
+          <div class="signal-bar-wrap"><div class="signal-bar" id="bar-smile" style="width:0%"></div></div>
+          <span class="signal-val" id="val-smile">—</span>
+        </div>
+
+        <div class="signal-row">
+          <span class="signal-name">目光</span>
+          <div class="signal-bar-wrap"><div class="signal-bar" id="bar-gaze" style="width:0%"></div></div>
+          <span class="signal-val" id="val-gaze">—</span>
+        </div>
+
+        <div class="signal-row">
+          <span class="signal-name">稳定度</span>
+          <div class="signal-bar-wrap"><div class="signal-bar" id="bar-fidget" style="width:0%"></div></div>
+          <span class="signal-val" id="val-fidget">—</span>
+        </div>
+
+        <div class="signal-row">
+          <span class="signal-name">面部遮挡</span>
+          <div class="signal-bar-wrap"><div class="signal-bar" id="bar-face" style="width:0%"></div></div>
+          <span class="signal-val" id="val-face">—</span>
+        </div>
+      </div>
+
+      <!-- Session stats -->
+      <div id="stats-section">
+        <h4>本次练习</h4>
+        <div class="stat-row"><span>挺拔时长</span><span id="stat-upright">—</span></div>
+        <div class="stat-row"><span>平均从容度</span><span id="stat-composure">—</span></div>
+        <div class="stat-row"><span>触发提示</span><span id="stat-cues">0</span></div>
+        <div class="stat-row"><span>紧张峰值</span><span id="stat-spikes">0</span></div>
+      </div>
+    </div>
+
+  </div><!-- /panel -->
+</div><!-- /main -->
+
+<!-- Bottom bar -->
+<div id="bottom-bar">
+  <div id="session-buttons">
+    <button id="start-session-btn" disabled>▶ 开始练习</button>
+    <button id="end-session-btn" class="hidden">■ 结束练习</button>
+  </div>
+  <button id="recalibrate-btn">↺ 重新校准</button>
+  <button id="detail-toggle">详情 ▾</button>
+</div>
+
+<!-- Session summary overlay -->
+<div id="session-summary" class="hidden">
+  <div id="summary-card">
+    <h2 id="summary-title">练习报告</h2>
+    <div id="summary-mode-badge"></div>
+    <div id="summary-stats"></div>
+    <div id="summary-takeaways"></div>
+    <div id="summary-streak"></div>
+    <div id="summary-encouragement"></div>
+    <div id="summary-actions">
+      <button id="summary-close-btn">完成</button>
+      <button id="summary-recalib-btn">新的练习</button>
+    </div>
+  </div>
+</div>
+
+<div id="error-msg"></div>
+
+<script type="module" src="app.js"></script>
+<script>
+  // Detail panel toggle (pure UI, no engine dependency)
+  document.getElementById('detail-toggle').addEventListener('click', function() {
+    const panel = document.getElementById('detail-panel');
+    const isOpen = panel.classList.toggle('open');
+    this.classList.toggle('open', isOpen);
+    this.textContent = isOpen ? '详情 ▴' : '详情 ▾';
+  });
+</script>
+</body>
+</html>

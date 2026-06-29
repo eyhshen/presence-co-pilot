@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presence Co-Pilot · 未来方向</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0e8;--bg2:#ede8dc;--ink:#1a1917;--muted:#6b655a;--faint:#9a9285;
+  --accent:#1f6f5c;--accent-deep:#155042;--accent-soft:#e1ece7;--terra:#b04e28;--line:#d8d1c2;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.85;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 18% -10%,rgba(31,111,92,.06),transparent 45%),radial-gradient(circle at 100% 0%,rgba(176,78,40,.05),transparent 40%);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:18px 48px;background:rgba(245,240,232,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(216,209,194,.5);}
+.nav-brand{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--ink);text-decoration:none;letter-spacing:.02em}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-family:var(--sans);font-size:14px;color:var(--muted);text-decoration:none;letter-spacing:.02em;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--accent)}
+
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 48px}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.8,.3,1),transform .8s cubic-bezier(.2,.8,.3,1)}
+.reveal.visible{opacity:1;transform:none}
+.reveal.delay-1{transition-delay:.12s}
+.reveal.delay-2{transition-delay:.24s}
+.reveal.delay-3{transition-delay:.36s}
+
+header{padding:140px 0 72px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin-bottom:26px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,72px);line-height:1.12;letter-spacing:.01em;margin:0 0 26px}
+h1 em{font-style:normal;color:var(--accent-deep)}
+.lede{font-size:clamp(17px,1.8vw,21px);max-width:36em;color:var(--muted);line-height:2}
+
+section{padding:80px 0;border-top:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--faint);margin-bottom:22px}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(26px,3.6vw,42px);line-height:1.3;letter-spacing:.01em;margin:0 0 22px}
+p.big{font-size:clamp(16px,1.6vw,19px);max-width:42em;color:var(--muted);line-height:2;margin-bottom:20px}
+.em{color:var(--accent-deep)}
+
+/* Origin card */
+.origin-card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:38px 40px;position:relative;overflow:hidden}
+.origin-card::before{content:"";position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(31,111,92,.08),transparent 70%)}
+.origin-card .oc-label{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.origin-card h3{font-family:var(--serif);font-size:clamp(22px,2.8vw,30px);font-weight:700;margin:0 0 18px;line-height:1.35}
+.origin-card p{font-size:16px;color:var(--muted);line-height:1.95;max-width:48em}
+.origin-card p + p{margin-top:14px}
+.origin-card .scope-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.scope-chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  padding:6px 14px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.scope-chip.done{border-color:rgba(31,111,92,.4);color:var(--accent);background:var(--accent-soft)}
+
+/* Roadmap items */
+.roadmap{display:grid;gap:0;margin-top:32px}
+.rm-item{display:grid;grid-template-columns:64px 1fr;gap:24px;padding:36px 0;border-bottom:1px solid var(--line)}
+.rm-item:last-child{border-bottom:none}
+.rm-num{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent);font-weight:700;padding-top:5px;text-align:right;line-height:1.4}
+.rm-body h3{font-family:var(--serif);font-size:23px;font-weight:700;margin:0 0 12px;color:var(--ink)}
+.rm-body .rm-subtitle{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.rm-body p{font-size:15.5px;color:var(--muted);line-height:1.95;max-width:52em;margin:0 0 14px}
+.rm-body p:last-of-type{margin-bottom:0}
+.rm-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted);background:var(--bg2)}
+.tag.tech{border-color:rgba(31,111,92,.3);color:var(--accent);background:var(--accent-soft)}
+.tag.scope{border-color:rgba(176,78,40,.25);color:var(--terra);background:rgba(176,78,40,.05)}
+
+/* 3D hover cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:28px 24px;
+  transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s ease}
+.card:hover{transform:perspective(900px) rotateX(-3deg) rotateY(5deg) translateY(-6px);
+  box-shadow:12px 20px 48px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.04)}
+.card .ci{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+.card h3{font-family:var(--serif);font-size:20px;font-weight:600;margin:0 0 10px}
+.card p{font-size:14.5px;color:var(--muted);margin:0;line-height:1.85}
+
+/* Voice viz */
+.voice-viz{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-top:24px}
+.voice-viz-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+.voice-bars{display:flex;align-items:flex-end;gap:3px;height:56px}
+.vb{background:var(--accent);border-radius:3px 3px 0 0;flex:1;min-width:8px;opacity:.5}
+.vb.hot{background:var(--terra);opacity:.8}
+.voice-ann{display:flex;gap:20px;margin-top:10px;font-size:13px;color:var(--muted)}
+.vdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* Report chart */
+.report-mock{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-top:24px}
+.rm-chart{height:72px;display:flex;align-items:flex-end;gap:4px}
+.rc-bar{border-radius:3px 3px 0 0;flex:1}
+.rm-legend{display:flex;gap:16px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* Dark closing section */
+.dark-section{background:#1a1210;border-radius:24px;padding:56px 52px;margin-top:40px;position:relative;overflow:hidden}
+.dark-section::before{content:"";position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(31,111,92,.18),transparent 70%)}
+.dark-section .kicker{color:#e0a37e}
+.dark-section h2{color:#fff;font-size:clamp(24px,3vw,38px);margin-bottom:20px}
+.dark-section .big{color:#c8b89a;max-width:44em}
+.horizon-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.hi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px}
+.hi h4{font-family:var(--serif);font-size:18px;font-weight:600;color:#f5ede2;margin:0 0 10px}
+.hi p{font-size:14.5px;color:#a89a87;line-height:1.8;margin:0}
+
+/* Footer */
+footer{padding:56px 0 80px}
+.page-nav{display:flex;justify-content:space-between;align-items:center;padding:32px 0;border-top:1px solid var(--line);margin-top:16px}
+.page-nav a{font-family:var(--sans);font-size:15px;color:var(--accent);text-decoration:none}
+.page-nav a:hover{text-decoration:underline}
+.sign{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+
+@media(max-width:720px){
+  .wrap{padding:0 24px}nav{padding:14px 24px}.nav-links{gap:18px}
+  .cards,.horizon-grid{grid-template-columns:1fr}
+  .dark-section{padding:36px 28px}
+  .origin-card{padding:26px 24px}
+  header{padding:100px 0 48px}section{padding:56px 0}
+  .rm-item{grid-template-columns:40px 1fr;gap:16px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">⬤ Presence Co-Pilot</a>
+  <div class="nav-links">
+    <a href="index.html">为什么</a>
+    <a href="rubric.html">它怎么判断</a>
+    <a href="decision.html">决策与报告</a>
+    <a href="roadmap.html" class="active">未来方向</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow reveal">这只是起点</div>
+    <h1 class="reveal delay-1">在场教练的<em>未来</em></h1>
+    <p class="lede reveal delay-2">把"如何在场"变成一门可持续练习、可量化成长的课。
+    这份路线图记录了我们这次做了什么、刻意留到下一步的是什么——以及为什么这个顺序是对的。</p>
+  </header>
+
+  <!-- ORIGIN -->
+  <section>
+    <div class="kicker reveal">① 起点与构想</div>
+    <h2 class="reveal">最初的设想</h2>
+
+    <div class="origin-card reveal delay-1">
+      <div class="oc-label">原始 idea · Hackathon 第一天</div>
+      <h3>任何高压面对面场景的实时副驾驶</h3>
+      <p>最初的设想比这次 demo 更大：一个融合<span class="em">摄像头 + 语音</span>的双通道教练，
+        覆盖会议、谈判、面试、演讲——既读身体与表情，也听对话内容，
+        实时给出情绪调节提示和临场策略建议。</p>
+      <p>这次 demo 聚焦"摄像头 + 在场"这一刀，把它做扎实、做可靠，
+        让核心假设——100% 本地推理、中文、教育场景——真正跑通。
+        语音是下一刀，不是放弃，是排序。</p>
+      <div class="scope-chips">
+        <span class="scope-chip done">✓ 视觉在场 · 已交付</span>
+        <span class="scope-chip done">✓ 中文界面 · 已交付</span>
+        <span class="scope-chip done">✓ 100% 本地 · 已交付</span>
+        <span class="scope-chip">语音通道 · 下一步</span>
+        <span class="scope-chip">跨次成长 · 下一步</span>
+        <span class="scope-chip">会议实时叠层 · 长期</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOICE -->
+  <section>
+    <div class="kicker reveal">② 语音层</div>
+    <h2 class="reveal">加入<em>声音</em> —— 从姿态教练到沟通教练</h2>
+    <p class="big reveal">画面教练到位了。声音是在场的另一半——语速、停顿、填充词("嗯""那个")、音量与能量。
+    端侧 Whisper 可以在本地转录，保持 100% 本地的承诺，不破坏任何隐私边界。</p>
+
+    <div class="voice-viz reveal">
+      <div class="voice-viz-label">示意 · 实时音频信号分析</div>
+      <div class="voice-bars" id="vbars"></div>
+      <div class="voice-ann">
+        <span><span class="vdot" style="background:var(--accent)"></span>正常节奏</span>
+        <span><span class="vdot" style="background:var(--terra)"></span>填充词峰值</span>
+        <span><span class="vdot" style="background:#aaa"></span>有意停顿</span>
+      </div>
+    </div>
+
+    <div class="roadmap">
+      <div class="rm-item reveal">
+        <div class="rm-num">02<br>·01</div>
+        <div class="rm-body">
+          <div class="rm-subtitle">填充词检测</div>
+          <h3>发现"嗯"和"那个"</h3>
+          <p>实时标记"嗯"、"啊"、"就是说"等填充词频率。超过阈值时提示："<span class="em">放慢一点 —— 给自己和听众留空间。</span>"
+          填充词是焦虑的声音信号，和眉头紧绷是同一种东西的两面。</p>
+          <div class="rm-tags">
+            <span class="tag tech">Web Speech API</span>
+            <span class="tag tech">Whisper.cpp WASM</span>
+            <span class="tag">100% 本地</span>
+          </div>
+        </div>
+      </div>
+      <div class="rm-item reveal">
+        <div class="rm-num">02<br>·02</div>
+        <div class="rm-body">
+          <div class="rm-subtitle">语速 &amp; 节奏</div>
+          <h3>每分钟词数 + 停顿分布</h3>
+          <p>演讲中段加速往往意味着紧张——检测语速并提醒刻意放慢。
+          战略性停顿（1–2 秒）比填满每个间隙更有力量；这是大多数人从未被教过的技能。</p>
+          <div class="rm-tags">
+            <span class="tag tech">音频 FFT</span>
+            <span class="tag">无需全程转录</span>
+          </div>
+        </div>
+      </div>
+      <div class="rm-item reveal">
+        <div class="rm-num">02<br>·03</div>
+        <div class="rm-body">
+          <div class="rm-subtitle">音调 &amp; 能量</div>
+          <h3>声音的维度感</h3>
+          <p>单调平直的声线让人失去注意力。检测基频变化，当声音过于平直超过 15 秒时给出提示：
+          "<span class="em">用声音强调这个点——让它更有分量。</span>"</p>
+          <div class="rm-tags">
+            <span class="tag tech">Web Audio API</span>
+            <span class="tag scope">第二阶段</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section>
+    <div class="kicker reveal">③ 更丰富的报告 + 成长追踪</div>
+    <h2 class="reveal">让数据<em>讲故事</em> —— 这才是教育的兑现</h2>
+    <p class="big reveal">单次报告是起点。真正的价值在跨次成长：<span class="em">"你的眼神接触 4 周内从 40% 升到 70%"</span>——
+    这才是学生会截图发给老师、贴在简历里的东西。刻意练习需要可见的进步曲线。</p>
+
+    <div class="report-mock reveal">
+      <div class="rm-chart" id="rchart"></div>
+      <div class="rm-legend" style="margin-top:12px">
+        <span style="font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--faint)">示意 · 跨次从容度趋势</span>
+        <span style="margin-left:auto"><span class="ldot" style="background:var(--accent)"></span>从容</span>
+        <span><span class="ldot" style="background:#d4922a"></span>波动</span>
+        <span><span class="ldot" style="background:var(--terra)"></span>紧张</span>
+      </div>
+    </div>
+
+    <div class="roadmap">
+      <div class="rm-item reveal">
+        <div class="rm-num">03<br>·01</div>
+        <div class="rm-body">
+          <div class="rm-subtitle">时序图表</div>
+          <h3>从容度时序 + 提示触发时间轴</h3>
+          <p>把 composureTimeline 渲染为折线图，叠加提示触发时间戳——直观看到"第 3 分钟你遮住了脸""第 7 分钟最稳定"。
+          数字变成故事，故事才会被记住。</p>
+          <div class="rm-tags">
+            <span class="tag tech">Canvas / SVG</span>
+            <span class="tag">无新数据需求</span>
+          </div>
+        </div>
+      </div>
+      <div class="rm-item reveal">
+        <div class="rm-num">03<br>·02</div>
+        <div class="rm-body">
+          <div class="rm-subtitle">跨次成长曲线</div>
+          <h3>个性化进步追踪</h3>
+          <p>IndexedDB 本地持久化所有会话的 6 信号得分。报告展示 7 次 / 30 次的趋势线，
+          标注"眉头紧张连续 5 次触发 —→ 近期已改善"。不需要账户，不需要云端，数据在设备上。</p>
+          <div class="rm-tags">
+            <span class="tag tech">IndexedDB</span>
+            <span class="tag">本地 · 无账户</span>
+          </div>
+        </div>
+      </div>
+      <div class="rm-item reveal">
+        <div class="rm-num">03<br>·03</div>
+        <div class="rm-body">
+          <div class="rm-subtitle">叙事总结</div>
+          <h3>LLM 把数字翻译成教练语言</h3>
+          <p>用本地 LLM（WebLLM + Llama）把信号得分翻译成自然语言："你的眼神在 Q&amp;A 阶段明显漂移了——
+          下次可以先锚定一个点，再开口回答。"比条形图更容易内化。</p>
+          <div class="rm-tags">
+            <span class="tag tech">WebLLM</span>
+            <span class="tag">100% 本地</span>
+            <span class="tag scope">实验性</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FURTHER -->
+  <section style="border-top:1px solid var(--line);padding-top:80px">
+    <div class="kicker reveal">④ 更进一步</div>
+    <h2 class="reveal">把教练从<em>练习工具</em>变成<em>教育基础设施</em></h2>
+
+    <div class="cards">
+      <div class="card reveal delay-1">
+        <div class="ci">主动练习</div>
+        <h3>边答题边教练</h3>
+        <p>LLM 出题（"请用 2 分钟介绍你的研究兴趣"），在用户回答时同步分析在场信号，结束后给出完整反馈。模拟面试 · 演讲排练 · 辩论练习。</p>
+      </div>
+      <div class="card reveal delay-2">
+        <div class="ci">实时集成</div>
+        <h3>在 Zoom 上直接跑</h3>
+        <p>以虚拟摄像头或浏览器扩展的形式，在真实视频通话中叠加教练提示——从练习环境走进真实场景。这是终极闭环。</p>
+      </div>
+      <div class="card reveal delay-3">
+        <div class="ci">教育场景</div>
+        <h3>多学生 · 教师仪表板</h3>
+        <p>学生导出脱敏报告（仅信号得分，无视频）发给老师；老师批注 + 布置下次目标。把在场教练纳入正式的大学申请辅导流程。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section style="border-top:none;padding-top:0;padding-bottom:0">
+    <div class="dark-section reveal">
+      <div class="kicker">更多信号 · 更稳的校准</div>
+      <h2>在场是可以教的——<br>现在有了测量它的工具</h2>
+      <p class="big">大多数教育机构教学生"说什么"，从不教"怎么在场"。
+      不是因为不重要——而是因为没有可量化的方式去练习它。<br>
+      这个工具改变了这件事。</p>
+      <div class="horizon-grid" style="margin-top:28px">
+        <div class="hi">
+          <h4>更多视觉信号</h4>
+          <p>手势频率、头部动作、呼吸节律（通过肩膀起伏）——更丰富的信号集，更精准的校准，置信度阈值替代硬编码。</p>
+        </div>
+        <div class="hi">
+          <h4>移动端</h4>
+          <p>MediaPipe WASM 已支持 iOS Safari。学生可以在寝室、图书馆随时开一次 10 分钟的练习——不需要桌面设备。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="page-nav reveal" style="margin-top:56px">
+      <a href="decision.html">← 决策与报告</a>
+      <a href="app/index.html">打开在场教练 →</a>
+    </div>
+    <p class="sign reveal" style="margin-top:24px">Presence Co-Pilot · Ship It Sunday Hackathon · 2026</p>
+  </footer>
+
+</div>
+
+<script>
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); observer.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+// Voice bars
+const vbars = document.getElementById("vbars");
+if (vbars) {
+  const h = [18,22,36,28,14,42,30,20,16,40,26,22,14,48,32,18,24,38,20,28,16,42,22,18,34,24,14,40,28,20,46,16,22,32,18,26,14,38,24,20];
+  const hot = new Set([13,14,31]);
+  h.forEach((hh, i) => {
+    const b = document.createElement("div");
+    b.className = "vb" + (hot.has(i) ? " hot" : "");
+    b.style.height = hh + "px";
+    vbars.appendChild(b);
+  });
+  let f = 0;
+  setInterval(() => {
+    vbars.querySelectorAll(".vb:not(.hot)").forEach((b, i) => {
+      b.style.opacity = ((i % 2 ? 0.35 : 0.55) * (Math.sin(f * 0.09 + i * 0.5) * 0.14 + 1)).toFixed(2);
+    });
+    f++;
+  }, 80);
+}
+
+// Report chart
+const rc = document.getElementById("rchart");
+if (rc) {
+  const vals = [48,55,62,68,60,72,75,70,78,74,80,77,83,80,85,88,82,86,90,87];
+  vals.forEach(v => {
+    const b = document.createElement("div");
+    b.className = "rc-bar";
+    b.style.cssText = `height:${Math.round(v * 72 / 100)}px;background:${v>=75?"var(--accent)":v>=60?"#d4922a":"var(--terra)"};opacity:${(.5+v/200).toFixed(2)};border-radius:3px 3px 0 0;flex:1`;
+    rc.appendChild(b);
+  });
+}
+</script>
+</body>
+</html>
